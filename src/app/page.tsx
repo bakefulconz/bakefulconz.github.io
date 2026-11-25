@@ -1,18 +1,12 @@
-import Image from "next/image";
-import { getProducts } from "@/utilities/get-products";
-import { getFaqs } from "@/utilities/get-faqs";
+import { Category } from "@/interfaces/category";
 import { Faq } from "@/interfaces/faq";
 import ContactForm from "@/components/contact-form";
 import ProductsComponent from "@/components/products-component";
-import Link from "next/link";
 
-export default async function Home() {
-  const products = await getProducts();
-  const faqs = await getFaqs();
-
+export default function Home({ products, faqs }: { products: Array<Category>; faqs: Array<Faq> }) {
   return (
     <div>
-      <Image src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
+      <img src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
       <div className="md:text-lg text-sm">
         Welcome to Bakeful!
         <br /><br />
@@ -24,18 +18,18 @@ export default async function Home() {
         <br /><br />
         <span className="text-sm font-bold italic">Note: My baking days are Monday through to Friday. Pick up and delivery is in Hamilton.</span>
       </div>
-      <Image id="about-bakeful" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-0" width="800" height="150" alt="Divider" />
-      <Image src="/about-bakeful.png" className="-ml-4 mr-auto" width="800" height="400" alt="About Bakeful" />
-      <Image id="products" src="/divider.svg" className="ml-auto mr-auto mt-0 mb-5" width="800" height="150" alt="Divider" />
+      <img id="about-bakeful" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-0" width="800" height="150" alt="Divider" />
+      <img src="/about-bakeful.png" className="-ml-4 mr-auto" width="800" height="400" alt="About Bakeful" />
+      <img id="products" src="/divider.svg" className="ml-auto mr-auto mt-0 mb-5" width="800" height="150" alt="Divider" />
       <div className="text-lg font-bold text-center mb-2">Product Range</div>
       <div className="flex md:text-lg text-sm font-bold mb-5">
-        <Link href="/#cakes" className="flex-1 underline">Cakes</Link>
-        <Link href="/#cheesecakes" className="flex-1 underline">Cheesecakes</Link>
-        <Link href="/#brownies" className="flex-1 underline">Brownies</Link>
-        <Link href="/#biscuits" className="flex-1 underline">Biscuits</Link>
+        <a href="/#cakes" className="flex-1 underline">Cakes</a>
+        <a href="/#cheesecakes" className="flex-1 underline">Cheesecakes</a>
+        <a href="/#brownies" className="flex-1 underline">Brownies</a>
+        <a href="/#biscuits" className="flex-1 underline">Biscuits</a>
       </div>
       <ProductsComponent productCategories={products} />
-      <Image id="faq" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
+      <img id="faq" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
       <div className="text-left">
         <div className="text-lg font-bold text-center mb-5">Frequently Asked Questions</div>
         {faqs.map((faq: Faq) => {
@@ -47,7 +41,7 @@ export default async function Home() {
           )
         })}
       </div>
-      <Image id="contact" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />      
+      <img id="contact" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
       <ContactForm productCategories={products}/>
     </div>
   );

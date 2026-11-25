@@ -1,5 +1,4 @@
 "use client";
-import Script from "next/script";
 import React, { useEffect, useState } from 'react'
 import ReCAPTCHA from 'react-google-recaptcha'
 import { Category } from "@/interfaces/category";
@@ -18,7 +17,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
   const [submitted, setSubmitted] = useState(false);
   const [numDots, setNumDots] = useState(0);
 
-  const reCaptchaRef: any = React.createRef();
+  const reCaptchaRef = React.useRef<ReCAPTCHA>(null);
 
   const endpoint = 'https://api.bakeful.co.nz/contactus'
 
@@ -38,7 +37,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
     }
 }, [submitting]);
 
-  const handleCheckboxChange = (event: any) => {
+  const handleCheckboxChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.checked && !requestedProducts.includes(event.target.id)) {
       setRequestedProducts(prev => [...prev, event.target.id]);
     } else {
@@ -46,7 +45,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
     }
   }
 
-  const handleRadioButtonChange = (event: any) => {
+  const handleRadioButtonChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setDeliveryMethod(event.target.value);
   }
 
@@ -86,8 +85,12 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
     // Finally obtain the recaptcha token.
     let recaptcha = null
     try {
-      reCaptchaRef.current.reset();
-      recaptcha = await reCaptchaRef.current.executeAsync();
+      const captcha = reCaptchaRef.current;
+      if (!captcha) {
+        throw new Error("reCAPTCHA is not ready.");
+      }
+      captcha.reset();
+      recaptcha = await captcha.executeAsync();
     } catch (error) {
       console.log('Error retrieving recaptcha token ', error);
     }
@@ -124,7 +127,6 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
   }
   return (
     <div>
-      <Script src="https://www.google.com/recaptcha/api.js" async defer />
       <form className={`${submitted && "hidden"}`} action={endpoint} onSubmit={handleSubmit} method="POST">
         <div>Contact me if you want some sweet treats!</div>
         <div className="grid grid-cols-[1fr,3fr] grid-rows[auto,auto,auto,auto,auto,auto,auto,auto,auto] mt-5 text-left">
@@ -150,24 +152,24 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
 
           <div className="row-start-5 col-span-2 text-left md:text-lg text-sm mt-2">Delivery & Pick-up:<span className="text-red-600">*</span></div>
           <div className="row-start-6 col-span-2 pt-1 text-sm ml-4">
-            <div onChange={handleRadioButtonChange}>
+            <div>
                 <label>
-                  <input type="radio" id="delivery-west" value="Delivery Hamilton West" name="delivery" required />
+                  <input type="radio" id="delivery-west" value="Delivery Hamilton West" name="delivery" onChange={handleRadioButtonChange} required />
                   <span className="ml-2">Delivery Hamilton West ($15)</span>
                 </label>
                 <br />
                 <label>
-                  <input type="radio" id="delivery-east" value="Delivery Hamilton East" name="delivery" required />
+                  <input type="radio" id="delivery-east" value="Delivery Hamilton East" name="delivery" onChange={handleRadioButtonChange} required />
                   <span className="ml-2">Delivery Hamilton East ($10)</span>
                 </label>
                 <br />
                 <label>
-                  <input type="radio" id="pick-up" value="Pick-up" name="delivery" required />
+                  <input type="radio" id="pick-up" value="Pick-up" name="delivery" onChange={handleRadioButtonChange} required />
                   <span className="ml-2">Pick-up (Fairview Downs, Hamilton)</span>
                 </label>
                 <br />
                 <label>
-                  <input type="radio" id="unknown" value="Unknown" name="delivery" required />
+                  <input type="radio" id="unknown" value="Unknown" name="delivery" onChange={handleRadioButtonChange} required />
                   <span className="ml-2">Unknown</span>
                 </label>                  
               </div>            
@@ -176,7 +178,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
           <div className="row-start-7 col-span-2 text-left md:text-lg text-sm mt-2">Requested Products:</div>
           <div className="row-start-8 col-span-2 pt-1">
             {productCategories.map((productCategory: Category) => {
-              let items = productCategory.items.map((product: Product) => {
+              const items = productCategory.items.map((product: Product) => {
                 return (
                   <div className="ml-4" key={`${product.name}`}>
                     {

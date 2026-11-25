@@ -6,6 +6,7 @@
 
 body {
   color: rgb(var(--foreground-rgb));
+  font-family: Inter, Arial, sans-serif;
   background-position: top;
   background-repeat: no-repeat;
 }

@@ -1,9 +1,7 @@
-import Image from "next/image";
-
 export default function Home() {
   return (
     <div>
-      <Image src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
+      <img src="/divider.svg" className="ml-auto mr-auto mt-5 mb-5" width="800" height="150" alt="Divider" />
       <div className="md:text-lg text-sm">
         My name is Krystal, I&apos;m a wife and mum who loves to bake and create!
         <br /><br />
@@ -13,7 +11,7 @@ export default function Home() {
         <br /><br />
         Let me add some sweetness into your day! 🤍
       </div>
-      <Image src="/krystal.jpg" className="ml-auto mr-auto mt-5 mb-5" width="300" height="200" alt="Justin and Krystal" />
+      <img src="/krystal.jpg" className="ml-auto mr-auto mt-5 mb-5" width="300" height="200" alt="Justin and Krystal" />
     </div>
   );
 }

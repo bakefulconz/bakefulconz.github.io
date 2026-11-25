@@ -21,10 +21,8 @@ jobs:
         with:
           node-version: lts/krypton
       - name: Install dependencies
-        run: npm install
-      - name: Install typescript
-        run: npm install --save-dev typescript
-      - name: Build NPM package
+        run: npm ci
+      - name: Build static site
         run: npm run build
       - name: Upload artifact
         uses: actions/upload-artifact@v7
