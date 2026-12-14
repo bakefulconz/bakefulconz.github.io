@@ -1,3 +1,6 @@
+User-agent: Googlebot-Image
+Disallow: /about-bakeful.png
+
 User-agent: *
 Allow: /
 
