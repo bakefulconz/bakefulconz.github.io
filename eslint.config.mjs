@@ -14,5 +14,5 @@ export default defineConfig([
       },
     },
   },
-  globalIgnores([".next/**", "out/**", "dist/**", "node_modules/**"]),
+  globalIgnores([".next/**", "out/**", "dist/**", "node_modules/**", "playwright-report/**", "test-results/**"]),
 ]);
