@@ -51,6 +51,9 @@ function fillIn(form: ReturnType<typeof renderForm>, fields: Fields = {}) {
   }
 }
 
+const NOT_SENT = "Sorry, your message wasn't sent. Please check your details and try again. "
+  + "If it keeps happening, contact me on Instagram or Facebook (links at the bottom of this page).";
+
 const sentOrder = () => JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
 
 describe("ContactForm", () => {
@@ -163,15 +166,61 @@ describe("ContactForm", () => {
   it.each([
     ["fails", () => recaptcha.executeAsync.mockRejectedValue(new Error("blocked"))],
     ["gives no token", () => recaptcha.executeAsync.mockResolvedValue(null)],
-  ])("doesn't send an order when reCAPTCHA %s", async (_, breakRecaptcha) => {
+  ])("doesn't send an order when reCAPTCHA %s, and tells the customer", async (_, breakRecaptcha) => {
     breakRecaptcha();
     const form = renderForm();
     fillIn(form);
     fireEvent.submit(form.form);
 
     await waitFor(() => expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled());
+    expect(alertMock).toHaveBeenCalledExactlyOnceWith(NOT_SENT);
     expect(fetchMock).not.toHaveBeenCalled();
     expect(form.thanks).toHaveClass("hidden");
+  });
+
+  // The API's own answers, then the ones that AWS gives when the API crashes, is too busy or can't be reached.
+  it.each<[string, () => Promise<Response>]>([
+    ["refuses the details", async () => Response.json({ Reason: "Email was not provided" }, { status: 400 })],
+    ["fails the reCAPTCHA check", async () => Response.json({ Reason: "Failed recaptcha check" }, { status: 500 })],
+    ["can't email the order", async () => Response.json({ Reason: "Failed to send email" }, { status: 500 })],
+    ["crashes or times out", async () => Response.json({ message: "Internal Server Error" }, { status: 500 })],
+    ["is too busy", async () => Response.json({ message: "Too Many Requests" }, { status: 429 })],
+    ["gives an error that isn't JSON", async () => new Response("<h1>Bad Gateway</h1>", { status: 502 })],
+    ["can't be reached", async () => { throw new TypeError("Failed to fetch"); }],
+  ])("tells the customer when the API %s, and lets them try again", async (_, answer) => {
+    fetchMock.mockImplementationOnce(answer);
+    const user = userEvent.setup();
+    const form = renderForm();
+    fillIn(form);
+    await user.click(screen.getByLabelText("Unknown"));
+    await user.click(screen.getByLabelText("Test Biscuits"));
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    await waitFor(() => expect(alertMock).toHaveBeenCalledExactlyOnceWith(NOT_SENT));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled());
+    expect(form.thanks).toHaveClass("hidden");
+    expect(form.form).not.toHaveClass("hidden");
+    expect(form.firstName).toHaveValue("Ada");
+    expect(form.message).toHaveValue("A cake for Friday, please.");
+    expect(screen.getByLabelText("Unknown")).toBeChecked();
+    expect(screen.getByLabelText("Test Biscuits")).toBeChecked();
+
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+
+    await waitFor(() => expect(form.thanks).not.toHaveClass("hidden"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[1][1]!.body).toBe(fetchMock.mock.calls[0][1]!.body);
+    expect(alertMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("thanks the customer when the order was accepted, even if the rest of the answer can't be read", async () => {
+    fetchMock.mockResolvedValue(new Response("not JSON"));
+    const form = renderForm();
+    fillIn(form);
+    fireEvent.submit(form.form);
+
+    await waitFor(() => expect(form.thanks).not.toHaveClass("hidden"));
+    expect(alertMock).not.toHaveBeenCalled();
   });
 
   it("stops a second click while the order is being sent", async () => {
@@ -186,8 +235,4 @@ describe("ContactForm", () => {
     finish(Response.json({}));
     await waitFor(() => expect(form.thanks).not.toHaveClass("hidden"));
   });
-
-  // These two describe how the form should behave. See "Known gaps" in the README.
-  it.todo("tells the customer when the API answers with an error status");
-  it.todo("tells the customer when reCAPTCHA stops the order");
 });

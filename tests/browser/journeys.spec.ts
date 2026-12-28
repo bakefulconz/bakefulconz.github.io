@@ -1,3 +1,4 @@
+import { Route } from "@playwright/test";
 import { API, expect, expectFullSizePhoto, test, useTestMenu } from "./site";
 
 test("the real menu loads, with every photo", async ({ page }) => {
@@ -85,24 +86,39 @@ test("an order can't be sent until the required fields are filled in", async ({ 
   await expect(page.getByRole("button", { name: "Submit" })).toBeEnabled();
 });
 
-test("a customer is told when the order can't be sent", async ({ page }) => {
-  await useTestMenu(page);
-  await page.route(API, route => route.abort());
-  // The form also re-throws the failure, which the page reports as an error. That is expected here.
-  page.removeAllListeners("pageerror");
-  await page.goto("/");
-  await page.locator('input[type="text"]').first().fill("Ada");
-  await page.locator('input[type="text"]').nth(1).fill("Baker");
-  await page.locator('input[type="email"]').fill("ada@example.com");
-  await page.locator("textarea").fill("A cake for Friday, please.");
-  await page.getByLabel("Unknown").check();
+for (const [problem, fail] of [
+  ["the API answers with an error", route => route.fulfill({
+    status: 500,
+    json: { Reason: "Failed to send email" },
+    headers: { "access-control-allow-origin": "*" },
+  })],
+  ["the API can't be reached", route => route.abort()],
+] satisfies Array<[string, (route: Route) => Promise<void>]>) {
+  test(`a customer is told when ${problem}, and can try again`, async ({ page }) => {
+    await useTestMenu(page);
+    await page.route(API, fail);
+    await page.goto("/");
+    await page.locator('input[type="text"]').first().fill("Ada");
+    await page.locator('input[type="text"]').nth(1).fill("Baker");
+    await page.locator('input[type="email"]').fill("ada@example.com");
+    await page.locator("textarea").fill("A cake for Friday, please.");
+    await page.getByLabel("Unknown").check();
 
-  const warning = page.waitForEvent("dialog");
-  // Not awaited, because the click only finishes once the warning is closed.
-  const click = page.getByRole("button", { name: "Submit" }).click();
-  const dialog = await warning;
-  expect(dialog.message()).toContain("Failed to submit your contact request");
-  await dialog.accept();
-  await click;
-  await expect(page.getByText("Thank you. Your message has been sent.")).toBeHidden();
-});
+    const warning = page.waitForEvent("dialog");
+    // Not awaited, because the click only finishes once the warning is closed.
+    const click = page.getByRole("button", { name: "Submit" }).click();
+    const dialog = await warning;
+    expect(dialog.message()).toContain("your message wasn't sent");
+    await dialog.accept();
+    await click;
+    await expect(page.getByText("Thank you. Your message has been sent.")).toBeHidden();
+    await expect(page.locator("textarea")).toHaveValue("A cake for Friday, please.");
+
+    await page.route(API, route => route.fulfill({
+      json: { Reason: "Successfully sent email" },
+      headers: { "access-control-allow-origin": "*" },
+    }));
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(page.getByText("Thank you. Your message has been sent.")).toBeVisible();
+  });
+}
