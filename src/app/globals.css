@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Keeps class names that only the tests mention out of the published styles. */
+@source not "../../tests";
 
 :root {
   --foreground-rgb: 0, 0, 0;
