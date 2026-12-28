@@ -72,7 +72,7 @@ jobs:
           echo ${{ vars.DEPLOY_URL }} > CNAME
           git add .
           if git diff --cached --quiet; then
-            echo "The published site hasn't changed, so there is nothing to deploy."
+            echo "::notice::The deploy repository already has this build, so there is nothing to push."
           else
             git commit -m $GITHUB_SHA
             git push
@@ -109,7 +109,7 @@ jobs:
           echo ${{ vars.DEPLOY_URL }} > CNAME
           git add .
           if git diff --cached --quiet; then
-            echo "The published site hasn't changed, so there is nothing to deploy."
+            echo "::notice::The deploy repository already has this build, so there is nothing to push."
           else
             git commit -m $GITHUB_SHA
             git push
