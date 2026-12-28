@@ -31,7 +31,4 @@ Always update the pictures with that command, because text is drawn slightly dif
 
 ### Known gaps
 
-- The order form thanks the customer even when the API answers with an error status, as long as the answer is JSON.
-- The order form says nothing when reCAPTCHA stops an order.
-
-Both are listed as `todo` in `tests/unit/contact-form.test.tsx`. The tests don't cover the 404 page as GitHub Pages serves it, or browsers other than Chromium.
+The tests don't cover the 404 page as GitHub Pages serves it, or browsers other than Chromium.

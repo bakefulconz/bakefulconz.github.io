@@ -20,6 +20,8 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
   const reCaptchaRef = React.useRef<ReCAPTCHA>(null);
 
   const endpoint = 'https://api.bakeful.co.nz/contactus'
+  const notSentMessage = "Sorry, your message wasn't sent. Please check your details and try again. "
+    + "If it keeps happening, contact me on Instagram or Facebook (links at the bottom of this page)."
 
   useEffect(() => {
     // Only activate the timer if the submitting process is going on.
@@ -97,6 +99,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
 
     if (!hasError && !recaptcha) {
       console.log('Recaptcha value was not provided.');
+      alert(notSentMessage);
       hasError = true;
     }
 
@@ -106,24 +109,24 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
     }
 
     const data = { firstName, lastName, email, message, deliveryMethod, requestedProducts, recaptcha }
-    const fetchPromise = fetch(endpoint, {
-      method: 'POST',
-      mode: 'cors',
-      cache: 'no-cache',
-      body: JSON.stringify(data)
-    });
-    fetchPromise
-      .then(response => response.json())
-      .finally(() => setSubmitting(false))
-      .catch(reason => {
-        alert('Failed to submit your contact request. Please try again later.');
-        console.log(reason);
-        throw reason;
-      })
-      .then(data => {
-        setSubmitted(true);
-        console.log(data);
-    })
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        mode: 'cors',
+        cache: 'no-cache',
+        body: JSON.stringify(data)
+      });
+      // fetch only rejects when there is no answer at all, so an error status has to be checked for here.
+      if (!response.ok) {
+        throw new Error(`The API answered with status ${response.status}.`);
+      }
+      setSubmitted(true);
+    } catch (error) {
+      console.log('Error sending contact request ', error);
+      alert(notSentMessage);
+    } finally {
+      setSubmitting(false);
+    }
   }
   return (
     <div>
