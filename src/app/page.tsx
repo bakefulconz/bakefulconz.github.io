@@ -1,6 +1,7 @@
 import { Category } from "@/interfaces/category";
 import { Faq } from "@/interfaces/faq";
 import ContactForm from "@/components/contact-form";
+import OrderStepsComponent from "@/components/order-steps-component";
 import ProductsComponent from "@/components/products-component";
 
 export default function Home({ products, faqs }: { products: Array<Category>; faqs: Array<Faq> }) {
@@ -19,7 +20,7 @@ export default function Home({ products, faqs }: { products: Array<Category>; fa
         <span className="text-sm font-bold italic">Note: My baking days are Monday through to Friday. Pick up and delivery is in Hamilton.</span>
       </div>
       <img id="about-bakeful" src="/divider.svg" className="ml-auto mr-auto mt-5 mb-0" width="800" height="150" alt="Divider" />
-      <img src="/about-bakeful.png" className="-ml-4 mr-auto" width="800" height="400" alt="About Bakeful" />
+      <OrderStepsComponent />
       <img id="products" src="/divider.svg" className="ml-auto mr-auto mt-0 mb-5" width="800" height="150" alt="Divider" />
       <div className="text-lg font-bold text-center mb-2">Product Range</div>
       <div className="flex md:text-lg text-sm font-bold mb-5">
