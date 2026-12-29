@@ -48,6 +48,18 @@ describe("the site", () => {
     expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
   });
 
+  it("lists the order steps in order, as text", async () => {
+    await openSite("/");
+
+    const steps = within(await screen.findByRole("list", { name: "How ordering works" })).getAllByRole("listitem");
+    expect(steps.map(step => step.textContent)).toEqual([
+      "01Place orderOrder via website or send me a message",
+      "02Order confirmedDetails confirmed, payment received",
+      "03Goods bakedOrder is freshly made, just for you",
+      "04Pick up or deliveryOrder ready for pick up or delivery",
+    ]);
+  });
+
   it.each([
     ["/about/", /My name is Krystal/],
     ["/about", /My name is Krystal/],

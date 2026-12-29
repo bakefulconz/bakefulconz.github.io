@@ -71,3 +71,18 @@ describe.each(["index.html", "about/index.html", "custom/index.html"])("%s", pat
     }
   });
 });
+
+describe("the home page's main picture, which search engines are asked to show", () => {
+  const page = new DOMParser().parseFromString(read("index.html"), "text/html");
+  const structuredData = JSON.parse(page.querySelector('script[type="application/ld+json"]')!.textContent!);
+
+  it("is the same in the structured data as in the share tags", () => {
+    const share = (property: string) => page.querySelector(`meta[property="${property}"]`)?.getAttribute("content");
+    expect(structuredData.url).toBe(share("og:url"));
+    expect(structuredData.primaryImageOfPage).toMatchObject({
+      url: share("og:image"),
+      width: Number(share("og:image:width")),
+      height: Number(share("og:image:height")),
+    });
+  });
+});
