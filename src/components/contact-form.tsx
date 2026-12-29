@@ -5,6 +5,7 @@ import { Category } from "@/interfaces/category";
 import { Product } from "@/interfaces/product";
 import SinglePriceContactComponent from "@/components/single-price-contact-component";
 import MultiPriceContactComponent from "@/components/multi-price-contact-component";
+import { getSettings } from "@/utilities/get-settings";
 
 const ContactForm = ({productCategories}:{productCategories: Array<Category>}) => {
   const [firstName, setFirstName] = useState('')
@@ -19,7 +20,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
 
   const reCaptchaRef = React.useRef<ReCAPTCHA>(null);
 
-  const endpoint = 'https://api.bakeful.co.nz/contactus'
+  const { apiUrl, recaptchaSiteKey } = getSettings();
   const notSentMessage = "Sorry, your message wasn't sent. Please check your details and try again. "
     + "If it keeps happening, contact me on Instagram or Facebook (links at the bottom of this page)."
 
@@ -110,7 +111,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
 
     const data = { firstName, lastName, email, message, deliveryMethod, requestedProducts, recaptcha }
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(apiUrl, {
         method: 'POST',
         mode: 'cors',
         cache: 'no-cache',
@@ -130,7 +131,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
   }
   return (
     <div>
-      <form className={`${submitted && "hidden"}`} action={endpoint} onSubmit={handleSubmit} method="POST">
+      <form className={`${submitted && "hidden"}`} action={apiUrl} onSubmit={handleSubmit} method="POST">
         <div>Contact me if you want some sweet treats!</div>
         <div className="grid grid-cols-[1fr,3fr] grid-rows[auto,auto,auto,auto,auto,auto,auto,auto,auto] mt-5 text-left">
           <div className="text-left my-auto md:text-lg text-sm">First Name:<span className="text-red-600">*</span></div>
@@ -210,7 +211,7 @@ const ContactForm = ({productCategories}:{productCategories: Array<Category>}) =
             })}
           </div>
 
-          <ReCAPTCHA ref={reCaptchaRef} size="invisible" className="mr-0 ml-0" sitekey="6LcDJR8rAAAAAKrmMiQgNgvTUv1WDveDboRQRRpw" />          
+          <ReCAPTCHA ref={reCaptchaRef} size="invisible" className="mr-0 ml-0" sitekey={recaptchaSiteKey} />          
           <div className="row-start-9 col-span-2 mt-2 text-center">
             <button type="submit" className={`clear-both cursor-pointer border-[1px] min-w-24 ${submitting && "text-left"} border-black bg-[#FFC8DD] px-2 py-1 rounded mt-1 hover:bg-yellow-50 disabled:bg-gray-300`} disabled={submitting}>{submitting ? `Sending${".".repeat(numDots)}` : "Submit"}</button>
             <br />

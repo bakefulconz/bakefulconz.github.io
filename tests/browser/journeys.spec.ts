@@ -1,4 +1,5 @@
 import { Route } from "@playwright/test";
+import { getSettings } from "@/utilities/get-settings";
 import { API, expect, expectFullSizePhoto, test, useTestMenu } from "./site";
 
 test("the real menu loads, with every photo", async ({ page }) => {
@@ -72,9 +73,42 @@ test("a customer can send an order", async ({ page }) => {
     message: "A cake for Friday, please.",
     deliveryMethod: "Pick-up",
     requestedProducts: ["Test Layer Cake 2 layers"],
-    recaptcha: "test-captcha-token",
+    recaptcha: `token for ${getSettings("localhost").recaptchaSiteKey}`,
   });
 });
+
+for (const [site, api] of [
+  ["https://bakeful.co.nz", "https://api.bakeful.co.nz/contactus"],
+  ["https://www.bakeful.co.nz", "https://api.bakeful.co.nz/contactus"],
+  ["https://staging.bakeful.co.nz", "https://staging-api.bakeful.co.nz/contactus"],
+]) {
+  test(`an order from ${site} goes to ${new URL(api).host}, with the reCAPTCHA key for that API`, async ({ page, baseURL }) => {
+    // Shows the built site at its real address. Nothing is loaded from the real one.
+    await page.route(`${site}/**`, async route => {
+      const { pathname } = new URL(route.request().url());
+      await route.fulfill({ response: await route.fetch({ url: `${baseURL}${pathname}` }) });
+    });
+    await useTestMenu(page);
+
+    let order: { recaptcha?: string } = {};
+    // An order to any other API would fail the test, because nothing stands in for it here.
+    await page.route(api, async route => {
+      order = route.request().postDataJSON();
+      await route.fulfill({ json: { message: "ok" }, headers: { "access-control-allow-origin": site } });
+    });
+    await page.goto(`${site}/`);
+
+    await page.locator('input[type="text"]').first().fill("Ada");
+    await page.locator('input[type="text"]').nth(1).fill("Baker");
+    await page.locator('input[type="email"]').fill("ada@example.com");
+    await page.locator("textarea").fill("A cake for Friday, please.");
+    await page.getByLabel("Unknown").check();
+    await page.getByRole("button", { name: "Submit" }).click();
+
+    await expect(page.getByText("Thank you. Your message has been sent.")).toBeVisible();
+    expect(order.recaptcha).toBe(`token for ${getSettings(new URL(site).hostname).recaptchaSiteKey}`);
+  });
+}
 
 test("an order can't be sent until the required fields are filled in", async ({ page }) => {
   await useTestMenu(page);

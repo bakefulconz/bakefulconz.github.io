@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { test as base, expect, Page } from "@playwright/test";
+import { getSettings } from "@/utilities/get-settings";
 import { testCategories, testFaqs } from "../support/fixtures";
 
 const interFont = readFileSync("node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2");
@@ -10,19 +11,21 @@ const fontCss = `@font-face {
 }`;
 
 // Stands in for Google's script: it approves every order without a puzzle.
+// Its token names the site key, so that a test can tell which key an order was made with.
 const recaptchaScript = `
   let options;
   window.grecaptcha = {
     render: (container, renderOptions) => { options = renderOptions; return 0; },
     reset: () => {},
-    execute: () => setTimeout(() => options.callback("test-captcha-token")),
+    execute: () => setTimeout(() => options.callback("token for " + options.sitekey)),
   };
   // Like the real script, this says it is ready only after it has finished loading.
   const ready = new URL(document.currentScript.src).searchParams.get("onload");
   document.currentScript.addEventListener("load", () => window[ready]());
 `;
 
-export const API = "https://api.bakeful.co.nz/contactus";
+// The tests open the site on localhost, which uses the staging API.
+export const API = getSettings("localhost").apiUrl;
 
 // Every test starts with the outside world replaced. Nothing here can reach the real order API,
 // Google Analytics or reCAPTCHA, and a request to anywhere unexpected fails the test.
