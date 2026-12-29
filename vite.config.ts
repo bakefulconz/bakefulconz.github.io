@@ -12,6 +12,9 @@ export default defineConfig({
       "@": resolve(rootDirectory, "src"),
     },
   },
+  // The only local port from which the browser lets the order form read the staging API's answer.
+  server: { port: 3000, strictPort: true },
+  preview: { port: 3000, strictPort: true },
   build: {
     outDir: "out",
     rollupOptions: {

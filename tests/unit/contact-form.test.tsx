@@ -57,7 +57,7 @@ const NOT_SENT = "Sorry, your message wasn't sent. Please check your details and
 const sentOrder = () => JSON.parse(fetchMock.mock.calls[0][1]!.body as string);
 
 describe("ContactForm", () => {
-  it("sends the order, with the chosen products and delivery method, to the Bakeful API", async () => {
+  it("sends the order, with the chosen products and delivery method, to the API", async () => {
     const user = userEvent.setup();
     const form = renderForm();
     fillIn(form);
@@ -69,7 +69,7 @@ describe("ContactForm", () => {
     await waitFor(() => expect(form.thanks).not.toHaveClass("hidden"));
     expect(form.form).toHaveClass("hidden");
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(fetchMock.mock.calls[0][0]).toBe("https://api.bakeful.co.nz/contactus");
+    expect(fetchMock.mock.calls[0][0]).toBe("https://staging-api.bakeful.co.nz/contactus");
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: "POST", mode: "cors" });
     expect(sentOrder()).toEqual({
       firstName: "Ada",

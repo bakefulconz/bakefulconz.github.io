@@ -4,12 +4,25 @@ This is the source code for the website bakeful.co.nz
 
 ## Development
 
-- `npm run dev` starts the Vite development server.
+- `npm run dev` starts the Vite development server on http://localhost:3000.
 - `npm run build` type-checks the application and creates the static site in `out/`.
-- `npm run preview` serves the production build locally.
+- `npm run preview` serves the built site locally, at the same address.
 - `npm test` runs the unit tests. `npm run test:watch` re-runs them as you edit.
 - `npm run test:browser` builds the site, then runs the browser and visual tests. It needs [Docker](https://docs.docker.com/get-docker/).
 - `npm run test:browser:update` does the same, and approves how the site looks now.
+
+## Staging and production
+
+The build pipeline puts the same build on staging, then on production once that is approved. The site looks at its own address to choose which order API and reCAPTCHA key to use:
+
+| Address | Order API | reCAPTCHA key |
+| --- | --- | --- |
+| `bakeful.co.nz`, `www.bakeful.co.nz` | `api.bakeful.co.nz` | Production's |
+| `staging.bakeful.co.nz`, `localhost` and anywhere else | `staging-api.bakeful.co.nz` | Staging's |
+
+Both are set in `src/utilities/get-settings.ts`. The site keys there are public. Their secrets belong to the API and must never be in this repository.
+
+From your own computer, use the order form at `http://localhost:3000`. From any other local address it reports a failure even if the order was sent, because the browser won't let the page read the staging API's answer. Orders from your own computer or from staging are emailed to the staging inbox.
 
 ## Tests
 
